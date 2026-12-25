@@ -114,3 +114,15 @@ test('reports Chrome menu and tab errors', async () => {
         ['Error creating tab:', failure],
     ]);
 });
+
+for (const [name, selectionText] of [
+    ['multiline', 'first line\nsecond line\r\nthird & final'],
+    ['long', 'تجربة C++ & 🎵 '.repeat(1000)],
+]) {
+    test(`preserves a ${name} selection in one query`, async () => {
+        const { chrome, tabs } = load();
+        await chrome.click({ menuItemId: 'searchYouTube', selectionText });
+        assert.equal(tabs.length, 1);
+        assert.deepEqual([...new URL(tabs[0]).searchParams], [['search_query', selectionText]]);
+    });
+}

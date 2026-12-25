@@ -1,29 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { unzipSync } from 'fflate';
 import { chromium } from 'playwright-core';
-import metadata from '../package.json' with { type: 'json' };
+import { unpack } from './archive.js';
+import { verifySearch } from './navigation.js';
 
 test('packaged extension registers its menu and opens a YouTube search in Chrome', async (t) => {
     const root = mkdtempSync(join(tmpdir(), 'youtube-extension-'));
     t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
-    const path = join(root, 'extension');
-    const archive = readFileSync(`${metadata.name}-${metadata.version}.zip`);
-    for (const [name, bytes] of Object.entries(unzipSync(archive))) {
-        const file = join(path, name);
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, bytes);
-    }
-
+    const path = unpack(root);
     const context = await chromium.launchPersistentContext('', {
         channel: 'chrome',
         headless: true,
         ignoreDefaultArgs: ['--disable-extensions'],
-        args: ['--enable-unsafe-extension-debugging'],
+        args: ['--enable-unsafe-extension-debugging', '--host-resolver-rules=MAP * ~NOTFOUND'],
     });
     try {
         context.setDefaultTimeout(10000);
@@ -41,7 +34,7 @@ test('packaged extension registers its menu and opens a YouTube search in Chrome
                 if (!chrome.contextMenus.onClicked.hasListener(globalThis.searchYouTube))
                     return false;
                 try {
-                    await chrome.contextMenus.update('searchYouTube', { contexts: ['selection'] });
+                    await chrome.contextMenus.update('searchYouTube', {});
                     return true;
                 } catch {
                     return false;
@@ -68,8 +61,7 @@ test('packaged extension registers its menu and opens a YouTube search in Chrome
                 query,
             ),
         ]);
-        await page.waitForURL('https://www.youtube.com/results?**');
-        assert.deepEqual([...new URL(page.url()).searchParams], [['search_query', query]]);
+        await verifySearch(page, query);
     } finally {
         await context.close();
     }

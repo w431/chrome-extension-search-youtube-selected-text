@@ -28,12 +28,26 @@ The Manifest V3 service worker lives in `src/background.ts`. The build compiles 
 | `npm run watch`    | Rebuild on source changes. Reload the extension in Chrome after each build.                    |
 | `npm run lint`     | Check formatting and lint rules with Biome.                                                    |
 | `npm test`         | Build and test the compiled worker with simulated Chrome APIs, then check the packaged assets. |
-| `npm run coverage` | Report coverage for the compiled worker.                                                       |
+| `npm run coverage` | Require 100% line, branch and function coverage for the compiled worker.                       |
 | `npm run check`    | Run lint, build and tests. The pre-commit hook runs this command too.                          |
 
 ## Browser testing and maintenance
 
 With Google Chrome installed, run `npm run test:browser`. This runs the regular checks, packages the extension, and loads the ZIP contents in a temporary Chrome profile. Playwright verifies menu registration and invokes the registered handler directly. The test intercepts the new tab’s request locally so the sample query stays on your machine.
+
+### Native menu tests on Linux
+
+After `npm run package`, run the following on Ubuntu. The suite uses the ZIP and compares each file with the current build. Set `CHROME_PATH` to a compatible Chromium executable with extension loading and Arabic language support to skip the browser download.
+
+```sh
+sudo apt-get install -y xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-noto-color-emoji
+npx playwright-core install --no-shell chromium
+npm run test:e2e
+```
+
+Xvfb isolates mouse input and screenshots from the desktop. The test selects text on a local page, opens the native menu, locates the YouTube entry with Tesseract and clicks it with xdotool. It checks the new tab’s search URL and the original tab’s contents. DNS is blocked in the test browser, so the test does not depend on live YouTube results.
+
+The suite also checks that the menu stays hidden without a selection, appears once after a simulated version upgrade, and works in an editable field after the service worker stops. It reopens the same profile with the unpacked extension and checks Arabic translations in a separate browser session.
 
 GitHub Actions runs these checks on pull requests and pushes to `develop` and `master`. Dependabot checks npm dependencies and GitHub Actions weekly. It groups minor and patch updates for development dependencies.
 
