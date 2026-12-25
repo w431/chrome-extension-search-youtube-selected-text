@@ -1,65 +1,73 @@
-# 🧩 Chrome Extension: Search YouTube for Selected Text
+![Text to Tube — Search YouTube for Selected Text](branding/banner.png)
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Coverage](./badges/coverage.svg)
+# Text to Tube
 
-Simple Google Chrome browser extension that adds a context menu to search YouTube for selected text on a webpage.
-Just highlight the text, right click and choose 'Search YouTube for'.
-Selected query will be passed to YouTube's search page in a new browser tab.
+Highlight text on a webpage, right-click, and choose **Search YouTube for**. The extension opens the results in a new tab. The menu is available in English and Arabic.
 
-![chrome-extension-search-youtube](https://github.com/user-attachments/assets/0949cce6-2b09-451c-aeba-ca4644a120ab)
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/search-youtube-for-select/ljcefbidblfpfiheimehfaibcelaboln)
 
-## 🌟 Installation
-You can easily install the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/search-youtube-for-select/ljcefbidblfpfiheimehfaibcelaboln).
+![Text to Tube in the right-click menu](branding/screenshot.png)
 
-## ️🛠️ Development
+## Privacy and permissions
 
-To install the extension locally for development:
+The extension uses only the `contextMenus` permission. When you choose the menu item, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
 
-1. 🖥️ **Clone the repository**:
+## Development
 
-    ```sh
-    git clone https://github.com/w431/chrome-extension-search-youtube-selected-text.git
-    cd chrome-extension-search-youtube-selected-text
-    ```
+See the [product roadmap](ROADMAP.md) for planned releases and individual feature issues.
 
-2. 📦 **Install dependencies**:
+Use Node.js 24 or newer and npm. Run these commands from the repository root to install the locked dependencies and build the extension.
 
-    ```sh
-    npm install
-    ```
+```sh
+npm ci
+npm run build
+```
 
-3. ⚙ **Build the project**:
+Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `dist/`. To verify the search, select text such as `C++ & Java` on a webpage and check that YouTube receives the full phrase in a new tab.
 
-    ```sh
-    npm run build
-    ```
+The Manifest V3 service worker lives in `src/background.ts`. The build compiles it with strict TypeScript checks and copies the manifest, icons and translations from `src/static/` and `src/_locales/`.
 
-4. 🌐 **Load the extension in Chrome**:
-    - Open Chrome and go to `chrome://extensions/`.
-    - Enable "Developer mode" at the top right.
-    - Click on "Load unpacked" and select the `dist` folder from your project directory.
+| Command            | Purpose                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `npm run watch`    | Rebuild on source changes. Reload the extension in Chrome after each build.                    |
+| `npm run lint`     | Check formatting and lint rules with Biome.                                                    |
+| `npm test`         | Build and test the compiled worker with simulated Chrome APIs, then check the packaged assets. |
+| `npm run coverage` | Require 100% line, branch and function coverage for the compiled worker.                       |
+| `npm run check`    | Run lint, build and tests. The pre-commit hook runs this command too.                          |
 
-## 🌍 Supported Languages
+## Browser testing and maintenance
 
--   English
--   Arabic
+With Google Chrome installed, run `npm run test:browser`. This runs the regular checks, packages the extension, and loads the ZIP contents in a temporary Chrome profile. Playwright verifies menu registration and invokes the registered handler directly. The test intercepts the new tab’s request locally so the sample query stays on your machine.
 
-Feel free to translate this extension to your language. Contributions are welcome!
+### Native menu tests on Linux
 
-## 📜 License
+After `npm run package`, run the following on Ubuntu. The suite uses the ZIP and compares each file with the current build. Set `CHROME_PATH` to a compatible Chromium executable with extension loading and Arabic language support to skip the browser download.
 
-This project is licensed under the MIT License.
+```sh
+sudo apt-get install -y xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-noto-color-emoji
+npx playwright-core install --no-shell chromium
+npm run test:e2e
+```
 
-## 🤝 Contributing
+Xvfb isolates mouse input and screenshots from the desktop. The test selects text on a local page, opens the native menu, locates the YouTube entry with Tesseract and clicks it with xdotool. It checks the new tab’s search URL and the original tab’s contents. DNS is blocked in the test browser, so the test does not depend on live YouTube results.
 
-Contributions are welcome! Feel free to submit pull requests or open issues.
+The suite also checks that the menu stays hidden without a selection, appears once after a simulated version upgrade, and works in an editable field after the service worker stops. It reopens the same profile with the unpacked extension and checks Arabic translations in a separate browser session.
 
-<hr>
+GitHub Actions runs these checks on pull requests and pushes to `develop` and `master`. Dependabot checks npm dependencies and GitHub Actions weekly. It groups minor and patch updates for development dependencies.
 
-<p>
-  <img src="https://img.shields.io/badge/Webpack-8DD6F9?logo=webpack&logoColor=black" alt="Webpack" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white" alt="ESLint" />
-  <img src="https://img.shields.io/badge/Jest-323330?logo=Jest&logoColor=white" alt="Jest" />
-  <img src="https://img.shields.io/badge/Chrome_Extension-4285F4?logo=google-chrome&logoColor=white" alt="Chrome Extension" />
-</p>
+## Packaging and releases
+
+For local testing, use `dist/` directly. You only need the ZIP when preparing a Chrome Web Store update.
+
+1. Choose a version higher than the published version. Keep `package.json`, `package-lock.json`, and `src/static/manifest.json` in sync. Date the entry in the [changelog](CHANGELOG.md).
+2. Run `npm run package` to check the project and create `text-to-tube-<version>.zip` locally, or use `npm run test:browser` to also test it in Chrome.
+3. After merging, push a tag in the form `v<version>` on the release commit. GitHub Actions verifies the tag against the package version, reruns the browser checks, and publishes a GitHub release with the tested ZIP attached.
+4. To publish to Chrome users, upload that ZIP to the existing extension in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). This step is manual.
+
+## Brand assets
+
+The [branding kit](branding/README.md) includes the original SVG logo, extension icons, and Chrome Web Store graphics and screenshots.
+
+## License
+
+[MIT](LICENSE)

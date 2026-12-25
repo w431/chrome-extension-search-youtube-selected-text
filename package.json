@@ -1,23 +1,21 @@
 {
-    "name": "search-youtube-for-selected-text",
-    "version": "2.0.1",
+    "name": "text-to-tube",
+    "version": "2.0.2",
     "author": "Wael Hamdan",
     "license": "MIT",
-    "description": "Chrome extension that adds a context menu to search YouTube for a selected text on any web page.",
+    "description": "Text to Tube lets you search YouTube for selected text from Chrome’s right-click menu.",
     "scripts": {
-        "watch": "webpack --watch --config webpack/webpack.dev.js",
-        "build": "webpack --progress --config webpack/webpack.prod.js",
-        "test": "jest",
-        "lint": "eslint .",
-        "test:coverage": "jest --coverage",
-        "make:badge": "make-coverage-badge --output-path ./badges/coverage.svg",
-        "coverage": "npm run test:coverage && npm run make:badge",
-        "prepare": "husky"
-    },
-    "lint-staged": {
-        "*": [
-            "eslint"
-        ]
+        "build": "node scripts/build.js",
+        "branding": "node branding/render.js",
+        "watch": "node --watch-path=src --watch-path=tsconfig.json scripts/build.js",
+        "lint": "biome check .",
+        "test": "npm run build && node --test",
+        "coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=dist/background.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
+        "check": "npm run lint && npm test",
+        "prepare": "husky",
+        "package": "npm run check && node scripts/package.js",
+        "test:browser": "npm run package && node --test integration/chrome.js",
+        "test:e2e": "xvfb-run -a -s \"-screen 0 1400x1000x24\" node --test integration/native.js"
     },
     "keywords": [
         "Chrome",
@@ -28,26 +26,15 @@
     ],
     "type": "module",
     "devDependencies": {
-        "@eslint/js": "^9.9.0",
-        "@stylistic/eslint-plugin": "^2.8.0",
-        "@types/chrome": "^0.0.240",
-        "@types/eslint__js": "^8.42.3",
-        "@types/jest": "^29.5.12",
-        "@types/webpack-env": "^1.18.5",
-        "copy-webpack-plugin": "^11.0.0",
-        "eslint": "^8.57.0",
-        "husky": "^9.1.6",
-        "jest": "^29.7.0",
-        "jest-environment-jsdom": "^29.7.0",
-        "jest-webextension-mock": "^3.9.0",
-        "lint-staged": "^15.2.10",
-        "make-coverage-badge": "^1.2.0",
-        "ts-jest": "^29.2.5",
-        "ts-loader": "^9.4.4",
-        "ts-node": "^10.9.2",
-        "typescript-eslint": "^8.2.0",
-        "webpack": "^5.88.1",
-        "webpack-cli": "^5.1.4",
-        "webpack-merge": "^6.0.1"
+        "@biomejs/biome": "^2.6.12",
+        "@types/chrome": "^0.3.10",
+        "fflate": "^0.8.4",
+        "husky": "^9.1.7",
+        "playwright-core": "^1.66.1",
+        "typescript": "^5.9.3"
+    },
+    "private": true,
+    "engines": {
+        "node": ">=24"
     }
 }

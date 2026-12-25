@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112">
+  <title>Text to Tube</title>
+  <rect width="112" height="112" rx="28" fill="#5938ED"/>
+  <path fill="#DEFF65" d="M20 25a8 8 0 1 1 12 7v54a4 4 0 0 1-8 0V32a8 8 0 0 1-4-7Zm72 62a8 8 0 1 1-12-7V26a4 4 0 0 1 8 0v54a8 8 0 0 1 4 7Z"/>
+  <path fill="#DEFF65" d="M28 32h56v48H28z"/>
+  <path fill="#321DA0" d="M46 43a3 3 0 0 1 4.6-2.54l21 13a3 3 0 0 1 0 5.08l-21 13A3 3 0 0 1 46 69Z"/>
+</svg>

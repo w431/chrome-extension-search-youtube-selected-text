@@ -1,0 +1,37 @@
+# Text to Tube
+
+![Text to Tube](banner.png)
+
+The lime selection handles frame a play symbol. The mark uses violet `#5938ED`, lime `#DEFF65` and deep violet `#321DA0`. Keep the wordmark in English in both locales. The menu label describes the action in the browser’s language.
+
+## Assets
+
+| Asset                           | Use                                                                 |
+| ------------------------------- | ------------------------------------------------------------------- |
+| [Vector mark](text-to-tube.svg) | Source for the transparent PNG icons in [src/static](../src/static) |
+| [Small tile](promo-440.png)     | Chrome Web Store, 440 × 280                                         |
+| [Marquee](promo-1400.png)       | Chrome Web Store, 1400 × 560                                        |
+| [Screenshot](screenshot.png)    | Native Chromium menu on a sample article, 1280 × 800                |
+| [Banner](banner.png)            | Repository header, 1440 × 460                                       |
+
+Run `npm run branding` from the project root with Google Chrome installed to regenerate the icons, banner and promotional tiles. The banner uses Avenir Next with Arial as a fallback. The screenshot is a separate browser capture. Only the icons ship inside the extension ZIP.
+
+## Suggested Chrome Web Store copy
+
+The localized titles and short descriptions live in [English](../src/_locales/en/messages.json) and [Arabic](../src/_locales/ar/messages.json). Use the existing listing when publishing the update.
+
+### English
+
+Reading about a solar eclipse and want to see one? Highlight “solar eclipse” on the page, right-click, and choose “Search YouTube for ‘solar eclipse’”. Text to Tube opens YouTube results in a new tab. Your article stays open so you can pick up where you left off.
+
+You can search for a single word, a phrase, or text in an editable field. The menu appears only when you select text.
+
+Text to Tube sends your selection to YouTube only when you choose the search command. The extension doesn’t store your searches or track your browsing.
+
+### العربية
+
+هل تقرأ عن كسوف الشمس وتريد مشاهدته؟ حدّد عبارة «كسوف الشمس» في الصفحة، وانقر بزر الماوس الأيمن، ثم اختر «ابحث في يوتيوب عن 'كسوف الشمس'». تُفتح نتائج البحث في علامة تبويب جديدة، وتبقى المقالة مفتوحة لتتابع القراءة من حيث توقفت.
+
+يمكنك البحث عن كلمة أو عبارة أو نص داخل حقل قابل للتحرير. يظهر خيار البحث فقط عند تحديد نص.
+
+لا تُرسل الإضافة النص المحدد إلى يوتيوب إلا عند اختيار أمر البحث، ولا تحفظ عمليات البحث أو تتتبّع تصفحك.

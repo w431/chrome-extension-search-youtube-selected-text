@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="560" viewBox="0 0 700 560" fill="none">
+  <title>A cursor pointing to a play symbol inside highlighted text</title>
+  <g transform="rotate(-9 350 280)">
+    <g stroke="#A496FF" stroke-linecap="round" stroke-width="28" opacity=".56">
+      <path d="M-520 78H-40M24 78H138M208 78H493M563 78H838M908 78H1210"/>
+      <path d="M-520 147H-235M-170 147H45M115 147H328M398 147H636M706 147H850M920 147H1220"/>
+      <path d="M-520 249H-262M-195 249H-42M20 249H121M579 249H793M863 249H1210"/>
+      <path d="M-520 312H-70M0 312H121M579 312H698M768 312H1004M1074 312H1210"/>
+      <path d="M-520 414H-301M-231 414H87M157 414H392M462 414H821M891 414H1200"/>
+      <path d="M-520 483H-94M-24 483H174M244 483H553M623 483H792M862 483H1200"/>
+    </g>
+    <g fill="#DEFF65">
+      <rect x="180" y="191" width="340" height="178"/>
+      <rect x="168" y="158" width="24" height="244" rx="12"/>
+      <rect x="508" y="158" width="24" height="244" rx="12"/>
+      <circle cx="180" cy="151" r="25"/>
+      <circle cx="520" cy="409" r="25"/>
+    </g>
+    <path fill="#321DA0" d="M309 234a12 12 0 0 1 18-10l78 46a12 12 0 0 1 0 20l-78 46a12 12 0 0 1-18-10Z"/>
+  </g>
+  <path fill="#fff" d="M577 47Q581 95 626 99Q581 103 577 151Q573 103 528 99Q573 95 577 47ZM114 357Q118 385 146 389Q118 393 114 421Q110 393 82 389Q110 385 114 357Z"/>
+  <path stroke="#211454" stroke-width="11" stroke-linejoin="round" fill="#fff" d="M430 291 560 371 500 383 475 441Z"/>
+</svg>

@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
+import metadata from '../package.json' with { type: 'json' };
+
+const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
+const filename = `dist/${manifest.background.service_worker}`;
+const worker = readFileSync(filename, 'utf8');
+
+test('release metadata, permissions and icon dimensions', () => {
+    assert.equal(manifest.manifest_version, 3);
+    assert.equal(manifest.version, metadata.version);
+    assert.deepEqual(manifest.permissions, ['contextMenus']);
+    assert.equal(manifest.host_permissions, undefined);
+    assert.equal(manifest.default_locale, 'en');
+    for (const icons of [manifest.icons, manifest.action.default_icon]) {
+        for (const [size, path] of Object.entries(icons)) {
+            const png = readFileSync(`dist/${path}`);
+            assert.equal(png.readUInt32BE(16), Number(size));
+            assert.equal(png.readUInt32BE(20), Number(size));
+        }
+    }
+});
+
+function load(locale = 'en') {
+    const messages = JSON.parse(readFileSync(`dist/_locales/${locale}/messages.json`, 'utf8'));
+    const menus = [];
+    const tabs = [];
+    const errors = [];
+    const chrome = {
+        i18n: { getMessage: (key) => messages[key].message },
+        runtime: {
+            onInstalled: {
+                addListener: (fn) => {
+                    chrome.install = fn;
+                },
+            },
+        },
+        contextMenus: {
+            create(menu, done) {
+                menus.push(menu);
+                done();
+            },
+            onClicked: {
+                addListener: (fn) => {
+                    chrome.click = fn;
+                },
+            },
+        },
+        tabs: { create: async ({ url }) => tabs.push(url) },
+    };
+    runInNewContext(
+        worker,
+        { chrome, URL, console: { error: (...args) => errors.push(args) } },
+        { filename: pathToFileURL(filename).href },
+    );
+    return { chrome, messages, menus, tabs, errors };
+}
+
+for (const locale of ['en', 'ar']) {
+    test(`creates a localized selection menu on installation (${locale})`, () => {
+        const { chrome, messages, menus, errors } = load(locale);
+        for (const [key, max] of [
+            ['name', 75],
+            ['description', 132],
+        ]) {
+            const message = chrome.i18n.getMessage(manifest[key].slice(6, -2));
+            assert.ok(message.length > 0 && message.length <= max);
+        }
+        assert.equal(menus.length, 0);
+        chrome.install();
+        assert.equal(menus.length, 1);
+        assert.equal(menus[0].id, 'searchYouTube');
+        assert.equal(menus[0].title, messages.contextMenuTitle.message);
+        assert.match(menus[0].title, /%s/);
+        assert.deepEqual([...menus[0].contexts], ['selection']);
+        assert.deepEqual(errors, []);
+    });
+}
+
+test('searches after worker restart with the entire selection as a single query', async () => {
+    const { chrome, tabs } = load();
+    const selectionText = 'تعلم C++ & 100% #1? 🎵 + a=b';
+    await chrome.click({ menuItemId: 'searchYouTube', selectionText });
+    assert.equal(tabs.length, 1);
+    const url = new URL(tabs[0]);
+    assert.equal(url.origin + url.pathname, 'https://www.youtube.com/results');
+    assert.deepEqual([...url.searchParams], [['search_query', selectionText]]);
+    assert.equal(url.hash, '');
+});
+
+test('ignores unrelated clicks and missing or blank selections', async () => {
+    const { chrome, tabs } = load();
+    await chrome.click({ menuItemId: 'other', selectionText: 'text' });
+    for (const selectionText of [undefined, '', '  \n']) {
+        await chrome.click({ menuItemId: 'searchYouTube', selectionText });
+    }
+    assert.deepEqual(tabs, []);
+});
+
+test('reports Chrome menu and tab errors', async () => {
+    const { chrome, errors } = load();
+    chrome.runtime.lastError = { message: 'menu failed' };
+    chrome.install();
+    const failure = new Error('tab failed');
+    chrome.tabs.create = async () => {
+        throw failure;
+    };
+    await chrome.click({ menuItemId: 'searchYouTube', selectionText: 'text' });
+    assert.deepEqual(errors, [
+        ['Error creating context menu:', chrome.runtime.lastError],
+        ['Error creating tab:', failure],
+    ]);
+});
+
+for (const [name, selectionText] of [
+    ['multiline', 'first line\nsecond line\r\nthird & final'],
+    ['long', 'تجربة C++ & 🎵 '.repeat(1000)],
+]) {
+    test(`preserves a ${name} selection in one query`, async () => {
+        const { chrome, tabs } = load();
+        await chrome.click({ menuItemId: 'searchYouTube', selectionText });
+        assert.equal(tabs.length, 1);
+        assert.deepEqual([...new URL(tabs[0]).searchParams], [['search_query', selectionText]]);
+    });
+}
