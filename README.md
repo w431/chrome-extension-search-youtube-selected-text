@@ -8,8 +8,6 @@ Highlight text on a webpage, right-click, and choose **Search YouTube for**. The
 
 ![Text to Tube in the right-click menu](branding/screenshot.png)
 
-Previously called **Search YouTube for Selected Text**. The [brand assets](branding/README.md) include the icon source and Chrome Web Store graphics.
-
 ## Privacy and permissions
 
 The extension uses only the `contextMenus` permission. When you choose the menu item, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
@@ -63,6 +61,10 @@ For local testing, use `dist/` directly. You only need the ZIP when preparing a 
 2. Run `npm run package` to check the project and create `text-to-tube-<version>.zip` locally, or use `npm run test:browser` to also test it in Chrome.
 3. After merging, push a tag in the form `v<version>` on the release commit. GitHub Actions verifies the tag against the package version, reruns the browser checks, and publishes a GitHub release with the tested ZIP attached.
 4. To publish to Chrome users, upload that ZIP to the existing extension in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). This step is manual.
+
+## Brand assets
+
+The [branding kit](branding/README.md) includes the original SVG logo, extension icons, and Chrome Web Store graphics and screenshots.
 
 ## License
 
