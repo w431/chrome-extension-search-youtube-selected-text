@@ -28,8 +28,6 @@ You can search for a single word, a phrase, or text in an editable field. The me
 
 Text to Tube sends your selection to YouTube only when you choose the search command. The extension doesn’t store your searches or track your browsing.
 
-Previously called Search YouTube for Selected Text.
-
 ### العربية
 
 هل تقرأ عن كسوف الشمس وتريد مشاهدته؟ حدّد عبارة «كسوف الشمس» في الصفحة، وانقر بزر الماوس الأيمن، ثم اختر «ابحث في يوتيوب عن 'كسوف الشمس'». تُفتح نتائج البحث في علامة تبويب جديدة، وتبقى المقالة مفتوحة لتتابع القراءة من حيث توقفت.
