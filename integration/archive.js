@@ -20,6 +20,7 @@ export function unpack(root) {
         'background.js',
         'icon-128.png',
         'icon-16.png',
+        'icon-32.png',
         'icon-48.png',
         'manifest.json',
     ]);

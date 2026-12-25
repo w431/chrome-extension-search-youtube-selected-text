@@ -1,11 +1,12 @@
 {
-    "name": "search-youtube-for-selected-text",
+    "name": "text-to-tube",
     "version": "2.0.2",
     "author": "Wael Hamdan",
     "license": "MIT",
-    "description": "Chrome extension that adds a context menu to search YouTube for a selected text on any web page.",
+    "description": "Text to Tube lets you search YouTube for selected text from Chrome’s right-click menu.",
     "scripts": {
         "build": "node scripts/build.js",
+        "branding": "node branding/render.js",
         "watch": "node --watch-path=src --watch-path=tsconfig.json scripts/build.js",
         "lint": "biome check .",
         "test": "npm run build && node --test",

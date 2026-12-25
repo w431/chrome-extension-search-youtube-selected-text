@@ -1,9 +1,9 @@
 {
     "appName": {
-        "message": "Search YouTube For Selected Text"
+        "message": "Text to Tube — Search YouTube for Selected Text"
     },
     "appDescription": {
-        "message": "Curious about something you’ve read online? Just highlight, right-click, and discover videos that match your selection!"
+        "message": "Highlight text, right-click, and search YouTube in a new tab without losing your place."
     },
     "contextMenuTitle": {
         "message": "Search YouTube for '%s'"

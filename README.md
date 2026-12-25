@@ -1,10 +1,14 @@
-# Search YouTube for Selected Text
+![Text to Tube — Search YouTube for Selected Text](branding/banner.png)
+
+# Text to Tube
 
 Highlight text on a webpage, right-click, and choose **Search YouTube for**. The extension opens the results in a new tab. The menu is available in English and Arabic.
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/search-youtube-for-select/ljcefbidblfpfiheimehfaibcelaboln)
 
-![Search YouTube from Chrome’s context menu](https://github.com/user-attachments/assets/0949cce6-2b09-451c-aeba-ca4644a120ab)
+![Text to Tube in the right-click menu](branding/screenshot.png)
+
+Previously called **Search YouTube for Selected Text**. The [brand assets](branding/README.md) include the icon source and Chrome Web Store graphics.
 
 ## Privacy and permissions
 
@@ -56,7 +60,7 @@ GitHub Actions runs these checks on pull requests and pushes to `develop` and `m
 For local testing, use `dist/` directly. You only need the ZIP when preparing a Chrome Web Store update.
 
 1. Choose a version higher than the published version. Keep `package.json`, `package-lock.json`, and `src/static/manifest.json` in sync. Date the entry in the [changelog](CHANGELOG.md).
-2. Run `npm run package` to check the project and create `search-youtube-for-selected-text-<version>.zip` locally, or use `npm run test:browser` to also test it in Chrome.
+2. Run `npm run package` to check the project and create `text-to-tube-<version>.zip` locally, or use `npm run test:browser` to also test it in Chrome.
 3. After merging, push a tag in the form `v<version>` on the release commit. GitHub Actions verifies the tag against the package version, reruns the browser checks, and publishes a GitHub release with the tested ZIP attached.
 4. To publish to Chrome users, upload that ZIP to the existing extension in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). This step is manual.
 

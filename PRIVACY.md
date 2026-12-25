@@ -1,4 +1,4 @@
-# Privacy policy for Search YouTube for Selected Text
+# Privacy policy for Text to Tube
 
 When you highlight text, Chrome displays it in the extension’s right-click menu. If you choose **Search YouTube for**, the extension puts that text in a YouTube search URL and opens the URL in a new tab. Highlighting text alone does not send it to YouTube.
 

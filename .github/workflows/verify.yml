@@ -47,7 +47,7 @@ jobs:
               if: startsWith(github.ref, 'refs/tags/')
               with:
                   name: extension
-                  path: search-youtube-for-selected-text-*.zip
+                  path: text-to-tube-*.zip
                   if-no-files-found: error
 
     release:
@@ -66,5 +66,5 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   gh release create "$GITHUB_REF_NAME" \
-                    "search-youtube-for-selected-text-${GITHUB_REF_NAME#v}.zip" \
+                    "text-to-tube-${GITHUB_REF_NAME#v}.zip" \
                     --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
