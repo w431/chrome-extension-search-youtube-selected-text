@@ -1,11 +1,11 @@
 {
     "compilerOptions": {
-        "moduleResolution": "node",
-        "esModuleInterop": true,
-        "types": ["node", "chrome", "jest"],
-        "module": "es6",
-        "target": "es6",
-        "skipLibCheck": true
+        "target": "ES2022",
+        "module": "none",
+        "types": ["chrome"],
+        "strict": true,
+        "noEmitOnError": true,
+        "outDir": "dist"
     },
-    "include": ["src/**/*"]
+    "include": ["src/background.ts"]
 }
