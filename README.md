@@ -14,6 +14,8 @@ The extension uses only the `contextMenus` permission. When you choose the menu 
 
 ## Development
 
+See the [product roadmap](ROADMAP.md) for planned releases and individual feature issues.
+
 Use Node.js 24 or newer and npm. Run these commands from the repository root to install the locked dependencies and build the extension.
 
 ```sh
