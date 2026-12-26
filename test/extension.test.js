@@ -49,6 +49,13 @@ function load(locale = 'en') {
                 },
             },
         },
+        action: {
+            onClicked: {
+                addListener: (fn) => {
+                    chrome.toolbar = fn;
+                },
+            },
+        },
         commands: {
             onCommand: {
                 addListener: (fn) => {
@@ -213,4 +220,15 @@ test('shortcut uses only selected field text and skips passwords and unsupported
         tabs.map((url) => new URL(url).searchParams.get('search_query')),
         ['target', 'target'],
     );
+});
+
+test('toolbar searches once for selected text and ignores empty selections', async () => {
+    const { chrome, tabs } = load();
+    chrome.window.getSelection = () => '  ';
+    await chrome.toolbar({ id: 2 });
+    assert.equal(tabs.length, 0);
+    chrome.window.getSelection = () => 'solar eclipse';
+    await chrome.toolbar({ id: 2 });
+    assert.equal(tabs.length, 1);
+    assert.equal(new URL(tabs[0]).searchParams.get('search_query'), 'solar eclipse');
 });
