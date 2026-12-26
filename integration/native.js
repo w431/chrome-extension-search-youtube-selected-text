@@ -102,9 +102,9 @@ async function settings(context, worker, enabled, language) {
         await page.locator('h1').innerText(),
         language === 'ar' ? 'الإعدادات' : 'Settings',
     );
-    assert.equal(await cleanup.isChecked(), enabled);
+    assert.equal(await cleanup.isChecked(), !enabled);
     if (!enabled) {
-        await cleanup.check();
+        await cleanup.uncheck();
         await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
         assert.equal(await box.isChecked(), false);
     }
@@ -112,7 +112,7 @@ async function settings(context, worker, enabled, language) {
     else await box.check();
     await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
     assert.equal(await box.isChecked(), !enabled);
-    assert.equal(await cleanup.isChecked(), !enabled);
+    assert.equal(await cleanup.isChecked(), enabled);
     await page.close();
 }
 
@@ -137,7 +137,7 @@ async function search(context, page, query, editable = false, background = false
     const opened = context.waitForEvent('page');
     execFileSync('xdotool', ['mousemove', String(x), String(y), 'click', '1']);
     const result = await opened;
-    await verifySearch(result, background ? query.replace(/\s+/gu, ' ').trim() : query);
+    await verifySearch(result, background ? query : query.replace(/\s+/gu, ' ').trim());
     assert.equal(context.pages().length, 2);
     // Playwright can mark multiple pages visible. Check Chrome's actual active tab.
     const worker = await extensionWorker(context);

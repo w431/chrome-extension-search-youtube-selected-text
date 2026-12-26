@@ -31,7 +31,7 @@ async function save(changed?: HTMLInputElement) {
             await preferences.set({ [changed.id]: changed.checked });
         } else {
             await preferences.remove(keys);
-            for (const toggle of toggles) toggle.checked = false;
+            for (const toggle of toggles) toggle.checked = toggle.defaultChecked;
         }
         feedback.textContent = chrome.i18n.getMessage('savedSettings');
     } catch {
@@ -47,7 +47,10 @@ resetButton.addEventListener('click', () => save());
 preferences
     .get(keys)
     .then((settings) => {
-        for (const toggle of toggles) toggle.checked = settings[toggle.id] === true;
+        for (const toggle of toggles) {
+            const value = settings[toggle.id];
+            toggle.checked = typeof value === 'boolean' ? value : toggle.defaultChecked;
+        }
         busy(false);
     })
     .catch(() => {

@@ -35,7 +35,7 @@ async function openResults(selectionText?: string) {
             .get(['backgroundTab', 'cleanSelection'])
             .catch((): Record<string, unknown> => ({}));
         const query =
-            preferences.cleanSelection === true
+            preferences.cleanSelection !== false
                 ? selectionText.trim().replace(/\s+/gu, ' ')
                 : selectionText;
         url.searchParams.set('search_query', query);

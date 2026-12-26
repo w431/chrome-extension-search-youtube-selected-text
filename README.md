@@ -16,7 +16,7 @@ The toolbar button and shortcut read the main frame on supported pages. Use the 
 
 ## Search settings
 
-Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Enable **Clean up selected text** to turn a selection like “solar” and “eclipse” on separate lines into one search for “solar eclipse”. Chrome formats the right-click preview before you click. Check the results URL to see the exact query. If Chrome blocks selection access, the menu uses the text Chrome provides. Both options are off by default. Reset restores both defaults and leaves Chrome’s shortcut assignment in place.
+Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. **Clean up selected text** is on by default. It turns a selection like “solar” and “eclipse” on separate lines into one search for “solar eclipse”. Chrome formats the right-click preview before you click. Check the results URL to see the exact query. If Chrome blocks selection access, the menu uses the text Chrome provides. Turn cleanup off to preserve the original spacing. Reset restores both defaults and leaves Chrome’s shortcut assignment in place.
 
 ## Privacy and permissions
 
