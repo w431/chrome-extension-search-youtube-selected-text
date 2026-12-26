@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import metadata from '../package.json' with { type: 'json' };
 
-const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
-const filename = `dist/${manifest.background.service_worker}`;
+const output = process.env.TT_TEST_BUILD ?? 'dist';
+const manifest = JSON.parse(readFileSync(join(output, 'manifest.json'), 'utf8'));
+const filename = `${output}/${manifest.background.service_worker}`;
 const worker = readFileSync(filename, 'utf8');
 
 test('release metadata, permissions and icon dimensions', () => {
@@ -17,7 +19,7 @@ test('release metadata, permissions and icon dimensions', () => {
     assert.equal(manifest.default_locale, 'en');
     for (const icons of [manifest.icons, manifest.action.default_icon]) {
         for (const [size, path] of Object.entries(icons)) {
-            const png = readFileSync(`dist/${path}`);
+            const png = readFileSync(`${output}/${path}`);
             assert.equal(png.readUInt32BE(16), Number(size));
             assert.equal(png.readUInt32BE(20), Number(size));
         }
@@ -25,7 +27,7 @@ test('release metadata, permissions and icon dimensions', () => {
 });
 
 function load(locale = 'en') {
-    const messages = JSON.parse(readFileSync(`dist/_locales/${locale}/messages.json`, 'utf8'));
+    const messages = JSON.parse(readFileSync(`${output}/_locales/${locale}/messages.json`, 'utf8'));
     const menus = [];
     const tabs = [];
     const errors = [];
