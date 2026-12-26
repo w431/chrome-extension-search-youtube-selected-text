@@ -256,3 +256,19 @@ for (const cleanSelection of [false, true]) {
         }
     });
 }
+
+test('menu restores only matching selection whitespace from the clicked frame', async () => {
+    const { chrome, tabs } = load();
+    const info = { menuItemId: 'searchYouTube', selectionText: 'Why', frameId: 5 };
+    for (const result of ['Why ', 'different', undefined]) {
+        chrome.scripting.executeScript = async ({ target }) => {
+            assert.equal(target.frameIds[0], 5);
+            return [{ result }];
+        };
+        await chrome.click(info, { id: 7 });
+    }
+    assert.deepEqual(
+        tabs.map((url) => new URL(url).searchParams.get('search_query')),
+        ['Why ', 'Why', 'Why'],
+    );
+});

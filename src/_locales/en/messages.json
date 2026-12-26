@@ -48,6 +48,6 @@
         "message": "Clean up selected text"
     },
     "cleanupHint": {
-        "message": "Trim spaces at both ends and replace extra spaces, tabs and line breaks with a single space."
+        "message": "Trim spaces at both ends and replace extra spaces, tabs and line breaks with a single space. Chrome may shorten the menu preview. This setting changes the search query."
     }
 }
