@@ -4,6 +4,12 @@
 
 The lime selection handles frame a play symbol. The mark uses violet `#5938ED`, lime `#DEFF65` and deep violet `#321DA0`. Keep the wordmark in English in both locales. The menu label describes the action in the browser’s language.
 
+## Toolbar contrast
+
+The 16, 32 and 48 px icons use a lavender rim (`#C4B9FF`) for dark surfaces and a violet interior for light surfaces. Chrome draws these directly from the manifest, including while the worker sleeps. Chromium [gates theme variants behind a Canary flag](https://github.com/chromium/chromium/blob/main/extensions/common/api/_manifest_features.json#L356). A page’s color preference can differ from the toolbar theme.
+
+Run `npm run branding -- --icons-only` to regenerate just the icons.
+
 ## Assets
 
 | Asset                                  | Use                                                                 |

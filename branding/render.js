@@ -13,10 +13,12 @@ async function render(path, width, height, html) {
     await page.screenshot({ path, omitBackground: path.startsWith('src/') });
 }
 
-try {
+async function renderIcons() {
+    // Keep a violet edge for light toolbars and a pale rim for dark ones.
+    // Inset the stroke so the rounded corners stay inside the canvas.
     for (const size of [16, 32, 48, 128]) {
         const inset = size === 128 ? 16 : 0;
-        const icon =
+        const base =
             size === 16
                 ? mark
                       .replace('rx="28"', 'rx="24"')
@@ -25,6 +27,13 @@ try {
                           'M42 35 77 56 42 77Z',
                       )
                 : mark;
+        const icon =
+            size === 128
+                ? base
+                : base.replace(
+                      /<rect [^>]+\/>/,
+                      '<rect x="3.5" y="3.5" width="105" height="105" rx="25" fill="#5938ED" stroke="#C4B9FF" stroke-width="7"/>',
+                  );
         await render(
             `src/static/icon-${size}.png`,
             size,
@@ -32,6 +41,11 @@ try {
             `<div style="position:absolute;inset:${inset}px">${icon}</div>`,
         );
     }
+}
+
+async function renderAssets() {
+    await renderIcons();
+    if (process.argv.includes('--icons-only')) return;
     const art = readFileSync('branding/illustration.svg', 'utf8');
     for (const [width, height] of [
         [440, 280],
@@ -62,6 +76,9 @@ try {
         <aside>Search YouTube for <span style="color:#DEFF65">selected text.</span></aside>
         <section>${art.replace('viewBox="0 0 700 560"', 'viewBox="-46 0 780 560"')}</section>`,
     );
+}
+try {
+    await renderAssets();
 } finally {
     await browser.close();
 }
