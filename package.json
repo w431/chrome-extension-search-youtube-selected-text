@@ -1,6 +1,6 @@
 {
     "name": "text-to-tube",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "author": "Wael Hamdan",
     "license": "MIT",
     "description": "Text to Tube lets you search YouTube for selected text from Chrome’s right-click menu.",

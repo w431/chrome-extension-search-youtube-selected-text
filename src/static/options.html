@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text to Tube</title>
+<script defer src="options.js"></script>
+<style>
+    :root { color-scheme: light dark; accent-color: light-dark(#5938ed,#deff65); }
+    body { margin: 0; font: 16px/1.55 system-ui; background: light-dark(#f7f6fc,#17142b); color: light-dark(#20183f,#faf9ff); }
+    main { max-width: 32rem; margin: 9vh auto; padding: 24px; }
+    header, label { display: flex; align-items: center; gap: 14px; }
+    header { font-weight: 650; font-size: 20px; }
+    h1 { font-size: 30px; margin: 32px 0 18px; }
+    label { background: light-dark(white,#272240); padding: 22px; border-radius: 16px; cursor: pointer; }
+    span { flex: 1; }
+    small { display:block; margin-top:5px; font-size: 15px; color:light-dark(#585269,#d3cfea); }
+    input { width: 21px; height: 21px; cursor:pointer; }
+    button { margin-top:16px; background:transparent; border:1px solid currentColor; border-radius:24px; padding:10px 16px; font:inherit; color:light-dark(#5031cb,#d0c6ff); cursor:pointer; }
+    button:hover { background:light-dark(#ebe7ff,#372e56); }
+</style>
+</head>
+<body>
+<main>
+    <header><img src="icon-48.png" width="44" height="44" alt=""><bdi>Text to Tube</bdi></header>
+    <h1 data-msg="settingsTitle">Settings</h1>
+    <label><span><strong id="label" data-msg="backgroundLabel"></strong><small id="hint" data-msg="backgroundHint"></small></span>
+    <input type="checkbox" aria-describedby="hint" aria-labelledby="label" disabled></label>
+    <button type="button" data-msg="resetSettings" disabled></button>
+    <p role="status"></p>
+</main>
+</body>
+</html>

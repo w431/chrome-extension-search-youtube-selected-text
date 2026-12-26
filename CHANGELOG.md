@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Add English and Arabic options to open results in the background. The new storage permission saves the tab preference locally.
+
 ## 2.0.2 — Introducing Text to Tube (2026-12-25)
 
 - Refresh the extension name and icons while keeping the same right-click command in English and Arabic. No new permissions are required.

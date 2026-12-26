@@ -10,7 +10,9 @@ Highlight text on a webpage, right-click, and choose **Search YouTube for**. The
 
 ## Privacy and permissions
 
-The extension uses only the `contextMenus` permission. When you choose the menu item, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
+Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Reset settings to restore that behavior.
+
+The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. When you choose the menu item, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
 
 ## Development
 
