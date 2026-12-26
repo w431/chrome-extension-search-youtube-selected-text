@@ -28,5 +28,20 @@
     },
     "saveError": {
         "message": "تعذّر حفظ الإعدادات. حاول مجددًا."
+    },
+    "searchCommand": {
+        "message": "البحث في يوتيوب عن النص المحدد"
+    },
+    "shortcutTitle": {
+        "message": "اختصار لوحة المفاتيح"
+    },
+    "unassigned": {
+        "message": "غير معيّن"
+    },
+    "editShortcut": {
+        "message": "فتح اختصارات Chrome"
+    },
+    "shortcutHint": {
+        "message": "ابحث عن Text to Tube، ثم انقر على رمز القلم واضغط على المفاتيح التي تفضّلها. لإزالة الاختصار، انقر على ×."
     }
 }

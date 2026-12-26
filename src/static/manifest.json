@@ -22,6 +22,12 @@
         "service_worker": "background.js"
     },
     "options_page": "options.html",
-    "permissions": ["contextMenus", "storage"],
+    "commands": {
+        "searchYouTube": {
+            "suggested_key": { "default": "Alt+Shift+Y" },
+            "description": "__MSG_searchCommand__"
+        }
+    },
+    "permissions": ["contextMenus", "storage", "activeTab", "scripting"],
     "default_locale": "en"
 }

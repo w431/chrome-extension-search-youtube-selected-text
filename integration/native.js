@@ -90,6 +90,7 @@ async function openMenu(locator) {
 async function settings(context, worker, enabled, language) {
     const page = await context.newPage();
     await page.goto(new URL('options.html', worker.url()).href);
+    await page.locator('kbd').filter({ hasText: /Y/i }).waitFor();
     const box = page.getByRole('checkbox');
     await box.waitFor();
     for (let i = 0; i < 50 && (await box.isDisabled()); i++) await delay(50);
@@ -100,7 +101,7 @@ async function settings(context, worker, enabled, language) {
         await page.locator('h1').innerText(),
         language === 'ar' ? 'الإعدادات' : 'Settings',
     );
-    if (enabled) await page.getByRole('button').click();
+    if (enabled) await page.locator('#reset').click();
     else await box.check();
     await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
     assert.equal(await box.isChecked(), !enabled);
@@ -176,6 +177,15 @@ test('native selection menu through update and browser restart', async (t) => {
         );
         await search(context, page, 'Learn Arabic العربية 🎵');
         console.log('Update passed');
+        await page.bringToFront();
+        await page.setContent('<textarea>Find C++ & العربية</textarea>');
+        await page.locator('textarea').selectText();
+        const shortcutTab = context.waitForEvent('page');
+        execFileSync('xdotool', ['key', 'alt+shift+y']);
+        const results = await shortcutTab;
+        await verifySearch(results, 'Find C++ & العربية');
+        await results.close();
+        await page.bringToFront();
 
         await settings(context, updated, false, 'en');
         await page.bringToFront();

@@ -2,6 +2,8 @@
 
 ## 2.1.0 (unreleased)
 
+- Search selected text with a configurable shortcut. The shortcut uses activeTab and scripting on demand.
+
 - Add English and Arabic options to open results in the background. The new storage permission saves the tab preference locally.
 
 ## 2.0.2 — Introducing Text to Tube (2026-12-25)
