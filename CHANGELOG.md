@@ -2,7 +2,7 @@
 
 ## 2.1.0 (unreleased)
 
-- Search selected text with a configurable shortcut. The shortcut uses activeTab and scripting on demand.
+- Search selected text with a toolbar click or a configurable shortcut. Both use activeTab and scripting on demand.
 
 - Add English and Arabic options to open results in the background. The new storage permission saves the tab preference locally.
 

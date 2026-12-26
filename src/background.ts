@@ -48,8 +48,8 @@ function selectedText() {
     return window.getSelection()?.toString() ?? '';
 }
 
-chrome.commands.onCommand.addListener(async (command, tab) => {
-    if (command !== menuId || tab?.id === undefined) return;
+async function searchSelection(tab?: chrome.tabs.Tab) {
+    if (tab?.id === undefined) return;
     try {
         const [selection] = await chrome.scripting.executeScript({
             target: { tabId: tab.id },
@@ -60,4 +60,9 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         // Chrome blocks script execution on protected pages and closed tabs.
         return;
     }
+}
+
+chrome.action.onClicked.addListener(searchSelection);
+chrome.commands.onCommand.addListener((command, tab) => {
+    if (command === menuId) return searchSelection(tab);
 });

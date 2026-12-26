@@ -2,7 +2,7 @@
 
 # Text to Tube
 
-Highlight text on a webpage, right-click, and choose **Search YouTube for**. The extension opens the results in a new tab. The menu is available in English and Arabic.
+Highlight text on a webpage and click the Text to Tube toolbar icon, or right-click and choose **Search YouTube for**. The extension opens the results in a new tab. The menu is available in English and Arabic.
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/search-youtube-for-select/ljcefbidblfpfiheimehfaibcelaboln)
 
@@ -12,13 +12,13 @@ Highlight text on a webpage, right-click, and choose **Search YouTube for**. The
 
 Select text and press **Alt+Shift+Y** (**Option+Shift+Y** on Mac). Open `chrome://extensions/shortcuts` and find **Text to Tube** to assign or change the keys with the pencil, or clear them with ×. Options shows the current shortcut. Chrome may leave it unassigned if another command uses those keys.
 
-The shortcut reads the main frame on supported pages. Use the right-click menu for selections inside embedded frames.
+The toolbar button and shortcut read the main frame on supported pages. Use the right-click menu for selections inside embedded frames.
 
 ## Privacy and permissions
 
 Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Reset settings to restore that behavior.
 
-The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. The shortcut uses `activeTab` and `scripting` for temporary access when invoked. When you choose the menu item or use the shortcut, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no persistent site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
+The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. The toolbar button and shortcut use `activeTab` and `scripting` for temporary access when invoked. When you choose the menu item, click the icon or use the shortcut, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no persistent site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
 
 ## Development
 
