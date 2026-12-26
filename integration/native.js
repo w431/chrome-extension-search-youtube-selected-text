@@ -91,7 +91,8 @@ async function settings(context, worker, enabled, language) {
     const page = await context.newPage();
     await page.goto(new URL('options.html', worker.url()).href);
     await page.locator('kbd').filter({ hasText: /Y/i }).waitFor();
-    const box = page.getByRole('checkbox');
+    const box = page.locator('#backgroundTab');
+    const cleanup = page.locator('#cleanSelection');
     await box.waitFor();
     for (let i = 0; i < 50 && (await box.isDisabled()); i++) await delay(50);
     assert.equal(await box.isEnabled(), true);
@@ -101,10 +102,17 @@ async function settings(context, worker, enabled, language) {
         await page.locator('h1').innerText(),
         language === 'ar' ? 'الإعدادات' : 'Settings',
     );
+    assert.equal(await cleanup.isChecked(), enabled);
+    if (!enabled) {
+        await cleanup.check();
+        await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
+        assert.equal(await box.isChecked(), false);
+    }
     if (enabled) await page.locator('#reset').click();
     else await box.check();
     await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
     assert.equal(await box.isChecked(), !enabled);
+    assert.equal(await cleanup.isChecked(), !enabled);
     await page.close();
 }
 
@@ -129,7 +137,7 @@ async function search(context, page, query, editable = false, background = false
     const opened = context.waitForEvent('page');
     execFileSync('xdotool', ['mousemove', String(x), String(y), 'click', '1']);
     const result = await opened;
-    await verifySearch(result, query);
+    await verifySearch(result, background ? query.replace(/\s+/gu, ' ').trim() : query);
     assert.equal(context.pages().length, 2);
     // Playwright can mark multiple pages visible. Check Chrome's actual active tab.
     const worker = await extensionWorker(context);
@@ -211,10 +219,10 @@ test('native selection menu through update and browser restart', async (t) => {
         context = await launch(profile, path);
         const restored = context.pages()[0];
         await restored.goto('https://fixture.test/');
-        await search(context, restored, 'After browser restart', false, true);
+        await search(context, restored, 'After    browser restart', true, true);
         await settings(context, updated, true, 'en');
         await restored.bringToFront();
-        await search(context, restored, 'After reset');
+        await search(context, restored, 'After    reset', true);
     } finally {
         await context.close();
     }
