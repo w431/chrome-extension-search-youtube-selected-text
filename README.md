@@ -1,4 +1,4 @@
-![Text to Tube — Search YouTube for Selected Text](branding/banner.png)
+![Text to Tube](branding/banner.png)
 
 # Text to Tube
 

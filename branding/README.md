@@ -6,15 +6,16 @@ The lime selection handles frame a play symbol. The mark uses violet `#5938ED`, 
 
 ## Assets
 
-| Asset                           | Use                                                                 |
-| ------------------------------- | ------------------------------------------------------------------- |
-| [Vector mark](text-to-tube.svg) | Source for the transparent PNG icons in [src/static](../src/static) |
-| [Small tile](promo-440.png)     | Chrome Web Store, 440 × 280                                         |
-| [Marquee](promo-1400.png)       | Chrome Web Store, 1400 × 560                                        |
-| [Screenshot](screenshot.png)    | Native Chromium menu on a sample article, 1280 × 800                |
-| [Banner](banner.png)            | Repository header, 1440 × 460                                       |
+| Asset                                  | Use                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| [Vector mark](text-to-tube.svg)        | Source for the transparent PNG icons in [src/static](../src/static) |
+| [Small tile](promo-440.png)            | Chrome Web Store, 440 × 280                                         |
+| [Marquee](promo-1400.png)              | Chrome Web Store, 1400 × 560                                        |
+| [English screenshot](screenshot.png)   | Native Chromium menu on a sample article, 1280 × 800                |
+| [Arabic screenshot](screenshot-ar.png) | Native Chromium menu on the Arabic eclipse article, 1280 × 800      |
+| [Banner](banner.png)                   | Repository header, 1440 × 460                                       |
 
-Run `npm run branding` from the project root with Google Chrome installed to regenerate the icons, banner and promotional tiles. The banner uses Avenir Next with Arial as a fallback. The screenshot is a separate browser capture. Only the icons ship inside the extension ZIP.
+Run `npm run branding` from the project root with Google Chrome installed to regenerate the icons, banner and promotional tiles. The banner uses Avenir Next with Arial as a fallback. The screenshots are separate browser captures. Use the matching screenshot for each store language. Only the icons ship inside the extension ZIP.
 
 ## Suggested Chrome Web Store copy
 
