@@ -48,6 +48,9 @@
         "message": "Clean up selected text"
     },
     "cleanupHint": {
-        "message": "Trim spaces at both ends and replace extra spaces, tabs and line breaks with a single space."
+        "message": "Remove extra spaces and turn multiple lines into one before searching YouTube."
+    },
+    "menuPreviewNote": {
+        "message": "Chrome may shorten the menu preview."
     }
 }

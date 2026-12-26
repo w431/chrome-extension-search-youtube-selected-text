@@ -149,6 +149,7 @@ for (const [name, selectionText] of [
 ]) {
     test(`preserves a ${name} selection in one query`, async () => {
         const { chrome, tabs } = load();
+        chrome.storage.local.get = async () => ({ cleanSelection: false });
         await chrome.click({ menuItemId: 'searchYouTube', selectionText });
         assert.equal(tabs.length, 1);
         assert.deepEqual([...new URL(tabs[0]).searchParams], [['search_query', selectionText]]);
@@ -256,3 +257,26 @@ for (const cleanSelection of [false, true]) {
         }
     });
 }
+
+test('menu restores only matching selection whitespace from the clicked frame', async () => {
+    const { chrome, tabs } = load();
+    chrome.storage.local.get = async () => ({ cleanSelection: false });
+    const info = { menuItemId: 'searchYouTube', selectionText: 'Why', frameId: 5 };
+    for (const result of ['Why ', 'different', undefined]) {
+        chrome.scripting.executeScript = async ({ target }) => {
+            assert.equal(target.frameIds[0], 5);
+            return [{ result }];
+        };
+        await chrome.click(info, { id: 7 });
+    }
+    assert.deepEqual(
+        tabs.map((url) => new URL(url).searchParams.get('search_query')),
+        ['Why ', 'Why', 'Why'],
+    );
+});
+
+test('an unset cleanup preference trims selections by default', async () => {
+    const { chrome, tabs } = load();
+    await chrome.click({ menuItemId: 'searchYouTube', selectionText: '  Why   now? ' });
+    assert.equal(new URL(tabs[0]).searchParams.get('search_query'), 'Why now?');
+});

@@ -102,9 +102,9 @@ async function settings(context, worker, enabled, language) {
         await page.locator('h1').innerText(),
         language === 'ar' ? 'الإعدادات' : 'Settings',
     );
-    assert.equal(await cleanup.isChecked(), enabled);
+    assert.equal(await cleanup.isChecked(), !enabled);
     if (!enabled) {
-        await cleanup.check();
+        await cleanup.uncheck();
         await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
         assert.equal(await box.isChecked(), false);
     }
@@ -112,13 +112,13 @@ async function settings(context, worker, enabled, language) {
     else await box.check();
     await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
     assert.equal(await box.isChecked(), !enabled);
-    assert.equal(await cleanup.isChecked(), !enabled);
+    assert.equal(await cleanup.isChecked(), enabled);
     await page.close();
 }
 
 async function search(context, page, query, editable = false, background = false) {
     await page.setContent(
-        '<title>Local fixture</title><style>body{padding:80px} p,textarea{font:24px sans-serif;width:650px;height:80px;margin:0}</style>' +
+        '<title>Local fixture</title><style>body{padding:80px} p,textarea{white-space:pre-wrap;font:24px sans-serif;width:650px;height:80px;margin:0}</style>' +
             (editable ? '<textarea></textarea>' : '<p></p>'),
     );
     const field = page.locator(editable ? 'textarea' : 'p');
@@ -137,7 +137,7 @@ async function search(context, page, query, editable = false, background = false
     const opened = context.waitForEvent('page');
     execFileSync('xdotool', ['mousemove', String(x), String(y), 'click', '1']);
     const result = await opened;
-    await verifySearch(result, background ? query.replace(/\s+/gu, ' ').trim() : query);
+    await verifySearch(result, background ? query : query.replace(/\s+/gu, ' ').trim());
     assert.equal(context.pages().length, 2);
     // Playwright can mark multiple pages visible. Check Chrome's actual active tab.
     const worker = await extensionWorker(context);
@@ -245,9 +245,11 @@ test('native selection menu through update and browser restart', async (t) => {
             icons,
         );
         await search(context, restored, 'After    browser restart', true, true);
+        await search(context, restored, 'Why ', false, true);
         await settings(context, updated, true, 'en');
         await restored.bringToFront();
         await search(context, restored, 'After    reset', true);
+        await search(context, restored, 'Why ', false);
     } finally {
         await context.close();
     }

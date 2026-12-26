@@ -15,8 +15,15 @@ chrome.runtime.onInstalled.addListener(() => {
     );
 });
 
-async function searchYouTube({ menuItemId, selectionText }: chrome.contextMenus.OnClickData) {
-    if (menuItemId === menuId) await openResults(selectionText);
+async function searchYouTube(
+    { menuItemId, selectionText, frameId }: chrome.contextMenus.OnClickData,
+    tab?: chrome.tabs.Tab,
+) {
+    if (menuItemId !== menuId || !selectionText?.trim()) return;
+    // Chrome can strip trailing spaces before delivering the menu click.
+    // Reject a changed selection if the user moved on while the menu was open.
+    const original = await readSelection(tab, frameId);
+    await openResults(original?.trim() === selectionText.trim() ? original : selectionText);
 }
 
 async function openResults(selectionText?: string) {
@@ -28,7 +35,7 @@ async function openResults(selectionText?: string) {
             .get(['backgroundTab', 'cleanSelection'])
             .catch((): Record<string, unknown> => ({}));
         const query =
-            preferences.cleanSelection === true
+            preferences.cleanSelection !== false
                 ? selectionText.trim().replace(/\s+/gu, ' ')
                 : selectionText;
         url.searchParams.set('search_query', query);
@@ -54,18 +61,22 @@ function selectedText() {
     return window.getSelection()?.toString() ?? '';
 }
 
-async function searchSelection(tab?: chrome.tabs.Tab) {
+async function readSelection(tab?: chrome.tabs.Tab, frameId = 0) {
     if (tab?.id === undefined) return;
     try {
         const [selection] = await chrome.scripting.executeScript({
-            target: { tabId: tab.id },
+            target: { tabId: tab.id, frameIds: [frameId] },
             func: selectedText,
         });
-        await openResults(selection?.result);
+        return selection?.result;
     } catch {
         // Chrome blocks script execution on protected pages and closed tabs.
         return;
     }
+}
+
+async function searchSelection(tab?: chrome.tabs.Tab) {
+    await openResults(await readSelection(tab));
 }
 
 chrome.action.onClicked.addListener(searchSelection);
