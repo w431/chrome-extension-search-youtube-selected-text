@@ -2,6 +2,7 @@
 
 ## 2.1.0 (unreleased)
 
+- Give the toolbar icon a lavender rim for visibility on dark backgrounds.
 - Optionally trim selected text and collapse whitespace before searching from the menu, toolbar or shortcut.
 - Search selected text with a toolbar click or a configurable shortcut. Both use activeTab and scripting on demand.
 

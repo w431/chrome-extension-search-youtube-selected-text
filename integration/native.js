@@ -167,6 +167,7 @@ test('native selection menu through update and browser restart', async (t) => {
         assert.equal(await worker.evaluate(() => chrome.runtime.getManifest().version), '1.0.0');
         const page = context.pages()[0];
         await page.goto('https://fixture.test/');
+        const icons = await worker.evaluate(() => chrome.runtime.getManifest().action.default_icon);
         await page.setContent('<p style="height:100px">No selection</p>');
         assert.equal((await openMenu(page.locator('p'))).length, 0);
         execFileSync('xdotool', ['key', 'Escape']);
@@ -206,10 +207,28 @@ test('native selection menu through update and browser restart', async (t) => {
             for (let i = 0; i < 100 && version?.runningStatus !== status; i++) await delay(50);
             assert.equal(version?.runningStatus, status);
         };
+        const options = await context.newPage();
+        await options.goto(new URL('options.html', updated.url()).href);
+        await page.bringToFront();
         await session.send('ServiceWorker.enable');
         await waitForStatus('running');
         await session.send('ServiceWorker.stopWorker', { versionId: version.versionId });
         await waitForStatus('stopped');
+        // Decode the declared assets without waking the stopped worker.
+        for (const scheme of ['dark', 'light']) {
+            await options.emulateMedia({ colorScheme: scheme });
+            await options.evaluate(async (paths) => {
+                for (const size of [16, 32]) {
+                    const icon = new Image();
+                    icon.src = paths[size];
+                    await icon.decode();
+                    if (icon.naturalWidth !== size) throw new Error('Incorrect toolbar icon size');
+                }
+            }, icons);
+        }
+        assert.equal(version.runningStatus, 'stopped');
+        await options.close();
+        await page.bringToFront();
         await search(context, page, 'Editable text C++ & Java', true, true);
         await waitForStatus('running');
         console.log('Worker restart passed');
@@ -219,6 +238,12 @@ test('native selection menu through update and browser restart', async (t) => {
         context = await launch(profile, path);
         const restored = context.pages()[0];
         await restored.goto('https://fixture.test/');
+        assert.deepEqual(
+            await (await extensionWorker(context)).evaluate(
+                () => chrome.runtime.getManifest().action.default_icon,
+            ),
+            icons,
+        );
         await search(context, restored, 'After    browser restart', true, true);
         await settings(context, updated, true, 'en');
         await restored.bringToFront();
