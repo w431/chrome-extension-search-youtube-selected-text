@@ -43,5 +43,11 @@
     },
     "shortcutHint": {
         "message": "Find Text to Tube, then click the pencil and press your preferred keys. Use × to clear the shortcut."
+    },
+    "cleanupLabel": {
+        "message": "Clean up selected text"
+    },
+    "cleanupHint": {
+        "message": "Trim spaces at both ends and replace extra spaces, tabs and line breaks with a single space."
     }
 }

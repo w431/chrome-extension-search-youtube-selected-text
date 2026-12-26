@@ -13,6 +13,7 @@
     header { font-weight: 650; font-size: 20px; }
     h1 { font-size: 30px; margin: 32px 0 18px; }
     label { background: light-dark(white,#272240); padding: 22px; border-radius: 16px; cursor: pointer; }
+    label + label { margin-top: 12px; }
     span { flex: 1; }
     small { display:block; margin-top:5px; font-size: 15px; color:light-dark(#585269,#d3cfea); }
     input { width: 21px; height: 21px; cursor:pointer; }
@@ -28,7 +29,9 @@
     <header><img src="icon-48.png" width="44" height="44" alt=""><bdi>Text to Tube</bdi></header>
     <h1 data-msg="settingsTitle">Settings</h1>
     <label><span><strong id="label" data-msg="backgroundLabel"></strong><small id="hint" data-msg="backgroundHint"></small></span>
-    <input type="checkbox" aria-describedby="hint" aria-labelledby="label" disabled></label>
+    <input id="backgroundTab" type="checkbox" aria-describedby="hint" aria-labelledby="label" disabled></label>
+    <label><span><strong id="cleanLabel" data-msg="cleanupLabel"></strong><small id="cleanHint" data-msg="cleanupHint"></small></span>
+    <input id="cleanSelection" type="checkbox" aria-describedby="cleanHint" aria-labelledby="cleanLabel" disabled></label>
     <button type="button" id="reset" data-msg="resetSettings" disabled></button>
     <p role="status"></p>
     <section>

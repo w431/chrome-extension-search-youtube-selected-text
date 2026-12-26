@@ -14,11 +14,13 @@ Select text and press **Alt+Shift+Y** (**Option+Shift+Y** on Mac). Open `chrome:
 
 The toolbar button and shortcut read the main frame on supported pages. Use the right-click menu for selections inside embedded frames.
 
+## Search settings
+
+Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Enable **Clean up selected text** to turn a selection like “solar” and “eclipse” on separate lines into one search for “solar eclipse”. Both options are off by default. Reset restores both defaults and leaves Chrome’s shortcut assignment in place.
+
 ## Privacy and permissions
 
-Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Reset settings to restore that behavior.
-
-The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. The toolbar button and shortcut use `activeTab` and `scripting` for temporary access when invoked. When you choose the menu item, click the icon or use the shortcut, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no persistent site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
+The extension uses `contextMenus` for the search command and `storage` to remember your tab and whitespace preferences locally. The toolbar button and shortcut use `activeTab` and `scripting` for temporary access when invoked. When you choose the menu item, click the icon or use the shortcut, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no persistent site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
 
 ## Development
 

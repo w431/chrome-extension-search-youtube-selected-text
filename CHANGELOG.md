@@ -2,9 +2,10 @@
 
 ## 2.1.0 (unreleased)
 
+- Optionally trim selected text and collapse whitespace before searching from the menu, toolbar or shortcut.
 - Search selected text with a toolbar click or a configurable shortcut. Both use activeTab and scripting on demand.
 
-- Add English and Arabic options to open results in the background. The new storage permission saves the tab preference locally.
+- Add English and Arabic options to open results in the background. The new storage permission saves the tab preferences locally.
 
 ## 2.0.2 — Introducing Text to Tube (2026-12-25)
 

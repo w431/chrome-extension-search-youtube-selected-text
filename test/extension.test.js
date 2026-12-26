@@ -232,3 +232,27 @@ test('toolbar searches once for selected text and ignores empty selections', asy
     assert.equal(tabs.length, 1);
     assert.equal(new URL(tabs[0]).searchParams.get('search_query'), 'solar eclipse');
 });
+
+for (const cleanSelection of [false, true]) {
+    test(`selection cleanup ${cleanSelection ? 'enabled' : 'disabled'} across all search actions`, async () => {
+        const { chrome, tabs } = load();
+        chrome.storage.local.get = async () => ({ cleanSelection });
+        for (const [input, expected] of [
+            [' \tC++  &\r\nالعربية، 🎵\u00a0 + ?!  ', 'C++ & العربية، 🎵 + ?!'],
+            ['abc   '.repeat(2000), 'abc '.repeat(2000).trim()],
+            [' \t\n  ', ''],
+        ]) {
+            chrome.window.getSelection = () => input;
+            await chrome.click({ menuItemId: 'searchYouTube', selectionText: input });
+            await chrome.command('searchYouTube', { id: 1 });
+            await chrome.toolbar({ id: 1 });
+            const urls = tabs.splice(0);
+            assert.equal(urls.length, expected ? 3 : 0);
+            for (const url of urls)
+                assert.deepEqual(
+                    [...new URL(url).searchParams],
+                    [['search_query', cleanSelection ? expected : input]],
+                );
+        }
+    });
+}

@@ -23,10 +23,16 @@ async function openResults(selectionText?: string) {
     if (!selectionText?.trim()) return;
 
     const url = new URL('https://www.youtube.com/results');
-    url.searchParams.set('search_query', selectionText);
     try {
-        const preference = await chrome.storage.local.get('backgroundTab').catch(() => ({}));
-        const active = !('backgroundTab' in preference && preference.backgroundTab === true);
+        const preferences = await chrome.storage.local
+            .get(['backgroundTab', 'cleanSelection'])
+            .catch((): Record<string, unknown> => ({}));
+        const query =
+            preferences.cleanSelection === true
+                ? selectionText.trim().replace(/\s+/gu, ' ')
+                : selectionText;
+        url.searchParams.set('search_query', query);
+        const active = preferences.backgroundTab !== true;
         await chrome.tabs.create({ url: url.href, active });
     } catch (error) {
         console.error('Error creating tab:', error);

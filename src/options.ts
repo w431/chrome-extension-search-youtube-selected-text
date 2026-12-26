@@ -12,38 +12,42 @@ function control<K extends keyof HTMLElementTagNameMap>(tag: K, selector: string
     return element;
 }
 
-const toggle = control('input');
+const toggles = [control('input', '#backgroundTab'), control('input', '#cleanSelection')];
+const keys = toggles.map((toggle) => toggle.id);
 const resetButton = control('button', '#reset');
 const feedback = control('p');
 const preferences = chrome.storage.local;
 
 function busy(value: boolean) {
-    toggle.disabled = value;
+    for (const toggle of toggles) toggle.disabled = value;
     resetButton.disabled = value;
 }
 
-async function save(reset: boolean) {
+async function save(changed?: HTMLInputElement) {
     busy(true);
-    const requested = toggle.checked;
+    feedback.textContent = '';
     try {
-        if (reset) await preferences.remove('backgroundTab');
-        else await preferences.set({ backgroundTab: requested });
-        toggle.checked = !reset && requested;
+        if (changed) {
+            await preferences.set({ [changed.id]: changed.checked });
+        } else {
+            await preferences.remove(keys);
+            for (const toggle of toggles) toggle.checked = false;
+        }
         feedback.textContent = chrome.i18n.getMessage('savedSettings');
     } catch {
-        if (!reset) toggle.checked = !requested;
+        if (changed) changed.checked = !changed.checked;
         feedback.textContent = chrome.i18n.getMessage('saveError');
     } finally {
         busy(false);
     }
 }
 
-toggle.addEventListener('change', () => save(false));
-resetButton.addEventListener('click', () => save(true));
+for (const toggle of toggles) toggle.addEventListener('change', () => save(toggle));
+resetButton.addEventListener('click', () => save());
 preferences
-    .get('backgroundTab')
-    .then(({ backgroundTab }) => {
-        toggle.checked = backgroundTab === true;
+    .get(keys)
+    .then((settings) => {
+        for (const toggle of toggles) toggle.checked = settings[toggle.id] === true;
         busy(false);
     })
     .catch(() => {
