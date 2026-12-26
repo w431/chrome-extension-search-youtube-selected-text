@@ -7,5 +7,26 @@
     },
     "contextMenuTitle": {
         "message": "ابحث في يوتيوب عن '%s'"
+    },
+    "settingsTitle": {
+        "message": "الإعدادات"
+    },
+    "backgroundLabel": {
+        "message": "فتح النتائج في علامة تبويب في الخلفية"
+    },
+    "backgroundHint": {
+        "message": "تابع القراءة في الصفحة الحالية عند البحث في يوتيوب."
+    },
+    "resetSettings": {
+        "message": "استعادة الإعدادات الافتراضية"
+    },
+    "savedSettings": {
+        "message": "تم الحفظ على هذا الجهاز."
+    },
+    "loadError": {
+        "message": "تعذّر تحميل الإعدادات. أعد فتح الصفحة للمحاولة مجددًا."
+    },
+    "saveError": {
+        "message": "تعذّر حفظ الإعدادات. حاول مجددًا."
     }
 }

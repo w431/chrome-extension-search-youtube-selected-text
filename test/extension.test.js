@@ -12,7 +12,7 @@ const worker = readFileSync(filename, 'utf8');
 test('release metadata, permissions and icon dimensions', () => {
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.version, metadata.version);
-    assert.deepEqual(manifest.permissions, ['contextMenus']);
+    assert.deepEqual(manifest.permissions, ['contextMenus', 'storage']);
     assert.equal(manifest.host_permissions, undefined);
     assert.equal(manifest.default_locale, 'en');
     for (const icons of [manifest.icons, manifest.action.default_icon]) {
@@ -49,6 +49,7 @@ function load(locale = 'en') {
                 },
             },
         },
+        storage: { local: { get: async () => ({}) } },
         tabs: { create: async ({ url }) => tabs.push(url) },
     };
     runInNewContext(
@@ -126,3 +127,18 @@ for (const [name, selectionText] of [
         assert.deepEqual([...new URL(tabs[0]).searchParams], [['search_query', selectionText]]);
     });
 }
+
+test('only an explicit local opt-in opens background tabs', async () => {
+    const { chrome } = load();
+    const modes = [];
+    chrome.tabs.create = async ({ active }) => modes.push(active);
+    for (const value of [undefined, true, false, 'true', null]) {
+        chrome.storage.local.get = async () => ({ backgroundTab: value });
+        await chrome.click({ menuItemId: 'searchYouTube', selectionText: 'test' });
+    }
+    chrome.storage.local.get = async () => {
+        throw new Error('unavailable');
+    };
+    await chrome.click({ menuItemId: 'searchYouTube', selectionText: 'test' });
+    assert.deepEqual(modes, [true, false, true, true, true, true]);
+});

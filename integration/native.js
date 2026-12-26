@@ -31,10 +31,12 @@ async function launch(profile, path, lang = 'en-US') {
     });
     context.setDefaultTimeout(10000);
     await context.route('**/*', (route) =>
-        route.fulfill({
-            contentType: 'text/html; charset=utf-8',
-            body: '<title>Local fixture</title>',
-        }),
+        route.request().url().startsWith('chrome-extension:')
+            ? route.continue()
+            : route.fulfill({
+                  contentType: 'text/html; charset=utf-8',
+                  body: '<title>Local fixture</title>',
+              }),
     );
     return context;
 }
@@ -85,7 +87,27 @@ async function openMenu(locator) {
     assert.fail(`Native menu did not appear. Screen text: ${labels}`);
 }
 
-async function search(context, page, query, editable = false) {
+async function settings(context, worker, enabled, language) {
+    const page = await context.newPage();
+    await page.goto(new URL('options.html', worker.url()).href);
+    const box = page.getByRole('checkbox');
+    await box.waitFor();
+    for (let i = 0; i < 50 && (await box.isDisabled()); i++) await delay(50);
+    assert.equal(await box.isEnabled(), true);
+    assert.equal(await box.isChecked(), enabled);
+    assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
+    assert.equal(
+        await page.locator('h1').innerText(),
+        language === 'ar' ? 'الإعدادات' : 'Settings',
+    );
+    if (enabled) await page.getByRole('button').click();
+    else await box.check();
+    await page.locator('[role=status]').filter({ hasText: /./ }).waitFor();
+    assert.equal(await box.isChecked(), !enabled);
+    await page.close();
+}
+
+async function search(context, page, query, editable = false, background = false) {
     await page.setContent(
         '<title>Local fixture</title><style>body{padding:80px} p,textarea{font:24px sans-serif;width:650px;height:80px;margin:0}</style>' +
             (editable ? '<textarea></textarea>' : '<p></p>'),
@@ -108,6 +130,13 @@ async function search(context, page, query, editable = false) {
     const result = await opened;
     await verifySearch(result, query);
     assert.equal(context.pages().length, 2);
+    // Playwright can mark multiple pages visible. Check Chrome's actual active tab.
+    const worker = await extensionWorker(context);
+    const activeIndex = await worker.evaluate(async () => {
+        const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        return tab.index;
+    });
+    assert.equal(activeIndex, background ? 0 : 1);
     assert.equal(page.url(), original);
     assert.equal(await (editable ? field.inputValue() : field.textContent()), query);
     await result.close();
@@ -148,6 +177,8 @@ test('native selection menu through update and browser restart', async (t) => {
         await search(context, page, 'Learn Arabic العربية 🎵');
         console.log('Update passed');
 
+        await settings(context, updated, false, 'en');
+        await page.bringToFront();
         const session = await context.newCDPSession(page);
         let version;
         session.on('ServiceWorker.workerVersionUpdated', ({ versions }) => {
@@ -161,7 +192,7 @@ test('native selection menu through update and browser restart', async (t) => {
         await waitForStatus('running');
         await session.send('ServiceWorker.stopWorker', { versionId: version.versionId });
         await waitForStatus('stopped');
-        await search(context, page, 'Editable text C++ & Java', true);
+        await search(context, page, 'Editable text C++ & Java', true, true);
         await waitForStatus('running');
         console.log('Worker restart passed');
 
@@ -170,7 +201,10 @@ test('native selection menu through update and browser restart', async (t) => {
         context = await launch(profile, path);
         const restored = context.pages()[0];
         await restored.goto('https://fixture.test/');
-        await search(context, restored, 'After browser restart');
+        await search(context, restored, 'After browser restart', false, true);
+        await settings(context, updated, true, 'en');
+        await restored.bringToFront();
+        await search(context, restored, 'After reset');
     } finally {
         await context.close();
     }
@@ -182,6 +216,8 @@ test('Arabic Chrome loads the Arabic menu title', async (t) => {
     const context = await launch(join(root, 'profile'), unpack(root), 'ar');
     try {
         const worker = await extensionWorker(context);
+        await settings(context, worker, false, 'ar');
+        await settings(context, worker, true, 'ar');
         assert.equal(
             await worker.evaluate(() => chrome.i18n.getMessage('contextMenuTitle')),
             "ابحث في يوتيوب عن '%s'",

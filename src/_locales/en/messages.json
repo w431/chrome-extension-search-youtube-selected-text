@@ -7,5 +7,26 @@
     },
     "contextMenuTitle": {
         "message": "Search YouTube for '%s'"
+    },
+    "settingsTitle": {
+        "message": "Settings"
+    },
+    "backgroundLabel": {
+        "message": "Open results in a background tab"
+    },
+    "backgroundHint": {
+        "message": "Keep reading on the current page when you search YouTube."
+    },
+    "resetSettings": {
+        "message": "Reset to defaults"
+    },
+    "savedSettings": {
+        "message": "Saved on this device."
+    },
+    "loadError": {
+        "message": "Couldn’t load settings. Reopen this page to try again."
+    },
+    "saveError": {
+        "message": "Couldn’t save settings. Try again."
     }
 }
