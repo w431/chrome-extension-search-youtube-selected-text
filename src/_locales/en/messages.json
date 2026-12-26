@@ -51,6 +51,6 @@
         "message": "Remove extra spaces and turn multiple lines into one before searching YouTube."
     },
     "menuPreviewNote": {
-        "message": "Chrome may shorten the menu preview."
+        "message": "Chrome may hide spaces at the start or end of your selection in the right-click menu, even when cleanup is off."
     }
 }
