@@ -8,11 +8,17 @@ Highlight text on a webpage, right-click, and choose **Search YouTube for**. The
 
 ![Text to Tube in the right-click menu](branding/screenshot.png)
 
+## Keyboard shortcut
+
+Select text and press **Alt+Shift+Y** (**Option+Shift+Y** on Mac). Open `chrome://extensions/shortcuts` and find **Text to Tube** to assign or change the keys with the pencil, or clear them with ×. Options shows the current shortcut. Chrome may leave it unassigned if another command uses those keys.
+
+The shortcut reads the main frame on supported pages. Use the right-click menu for selections inside embedded frames.
+
 ## Privacy and permissions
 
 Right-click the extension icon and choose **Options** to open searches in the background. By default, Chrome switches to the results. Reset settings to restore that behavior.
 
-The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. When you choose the menu item, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
+The extension uses `contextMenus` for the search command and `storage` to remember your tab preference locally. The shortcut uses `activeTab` and `scripting` for temporary access when invoked. When you choose the menu item or use the shortcut, Chrome opens a YouTube search URL containing the selected text. The extension has no analytics, stores no searches, and requests no persistent site access. Searches may appear in your browser or YouTube history. See the [privacy policy](PRIVACY.md).
 
 ## Development
 

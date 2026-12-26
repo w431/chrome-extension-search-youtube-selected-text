@@ -28,5 +28,20 @@
     },
     "saveError": {
         "message": "Couldn’t save settings. Try again."
+    },
+    "searchCommand": {
+        "message": "Search YouTube for selected text"
+    },
+    "shortcutTitle": {
+        "message": "Keyboard shortcut"
+    },
+    "unassigned": {
+        "message": "Unassigned"
+    },
+    "editShortcut": {
+        "message": "Open Chrome shortcuts"
+    },
+    "shortcutHint": {
+        "message": "Find Text to Tube, then click the pencil and press your preferred keys. Use × to clear the shortcut."
     }
 }

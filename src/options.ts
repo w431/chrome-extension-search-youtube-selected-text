@@ -6,14 +6,14 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-msg]')) {
 }
 document.title = `${chrome.i18n.getMessage('settingsTitle')} — Text to Tube`;
 
-function control<K extends keyof HTMLElementTagNameMap>(tag: K) {
-    const element = document.querySelector(tag);
+function control<K extends keyof HTMLElementTagNameMap>(tag: K, selector: string = tag) {
+    const element = document.querySelector<HTMLElementTagNameMap[K]>(selector);
     if (!element) throw new Error(`Missing settings control: ${tag}`);
     return element;
 }
 
 const toggle = control('input');
-const resetButton = control('button');
+const resetButton = control('button', '#reset');
 const feedback = control('p');
 const preferences = chrome.storage.local;
 
@@ -49,3 +49,15 @@ preferences
     .catch(() => {
         feedback.textContent = chrome.i18n.getMessage('loadError');
     });
+
+async function refreshShortcut() {
+    const commands = await chrome.commands.getAll();
+    const shortcut = commands.find((command) => command.name === 'searchYouTube')?.shortcut;
+    control('kbd').textContent = shortcut || chrome.i18n.getMessage('unassigned');
+}
+
+document.getElementById('shortcut')?.addEventListener('click', () => {
+    chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+});
+window.addEventListener('focus', refreshShortcut);
+refreshShortcut();

@@ -16,7 +16,11 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 async function searchYouTube({ menuItemId, selectionText }: chrome.contextMenus.OnClickData) {
-    if (menuItemId !== menuId || !selectionText?.trim()) return;
+    if (menuItemId === menuId) await openResults(selectionText);
+}
+
+async function openResults(selectionText?: string) {
+    if (!selectionText?.trim()) return;
 
     const url = new URL('https://www.youtube.com/results');
     url.searchParams.set('search_query', selectionText);
@@ -30,3 +34,30 @@ async function searchYouTube({ menuItemId, selectionText }: chrome.contextMenus.
 }
 
 chrome.contextMenus.onClicked.addListener(searchYouTube);
+
+// Chrome serializes this function into the main frame's isolated world.
+function selectedText() {
+    let field = document.activeElement;
+    while (field?.shadowRoot?.activeElement) field = field.shadowRoot.activeElement;
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        if (field.type === 'password') return '';
+        const { selectionStart, selectionEnd } = field;
+        if (selectionStart === null || selectionEnd === null) return '';
+        return field.value.slice(selectionStart, selectionEnd);
+    }
+    return window.getSelection()?.toString() ?? '';
+}
+
+chrome.commands.onCommand.addListener(async (command, tab) => {
+    if (command !== menuId || tab?.id === undefined) return;
+    try {
+        const [selection] = await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            func: selectedText,
+        });
+        await openResults(selection?.result);
+    } catch {
+        // Chrome blocks script execution on protected pages and closed tabs.
+        return;
+    }
+});

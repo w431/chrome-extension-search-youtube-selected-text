@@ -12,7 +12,7 @@ const worker = readFileSync(filename, 'utf8');
 test('release metadata, permissions and icon dimensions', () => {
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.version, metadata.version);
-    assert.deepEqual(manifest.permissions, ['contextMenus', 'storage']);
+    assert.deepEqual(manifest.permissions, ['contextMenus', 'storage', 'activeTab', 'scripting']);
     assert.equal(manifest.host_permissions, undefined);
     assert.equal(manifest.default_locale, 'en');
     for (const icons of [manifest.icons, manifest.action.default_icon]) {
@@ -49,12 +49,32 @@ function load(locale = 'en') {
                 },
             },
         },
+        commands: {
+            onCommand: {
+                addListener: (fn) => {
+                    chrome.command = fn;
+                },
+            },
+        },
+        scripting: { executeScript: async ({ func }) => [{ result: func() }] },
         storage: { local: { get: async () => ({}) } },
         tabs: { create: async ({ url }) => tabs.push(url) },
     };
+    chrome.document = { activeElement: null };
+    chrome.window = {};
+    chrome.Input = class Input {};
+    chrome.Area = class Area {};
     runInNewContext(
         worker,
-        { chrome, URL, console: { error: (...args) => errors.push(args) } },
+        {
+            chrome,
+            URL,
+            document: chrome.document,
+            window: chrome.window,
+            HTMLInputElement: chrome.Input,
+            HTMLTextAreaElement: chrome.Area,
+            console: { error: (...args) => errors.push(args) },
+        },
         { filename: pathToFileURL(filename).href },
     );
     return { chrome, messages, menus, tabs, errors };
@@ -141,4 +161,56 @@ test('only an explicit local opt-in opens background tabs', async () => {
     };
     await chrome.click({ menuItemId: 'searchYouTube', selectionText: 'test' });
     assert.deepEqual(modes, [true, false, true, true, true, true]);
+});
+
+test('shortcut reads the selection only on invocation and honors background mode', async () => {
+    const { chrome } = load();
+    const calls = [];
+    chrome.tabs.create = async (tab) => calls.push(tab);
+    chrome.storage.local.get = async () => ({ backgroundTab: true });
+    chrome.window.getSelection = () => 'العربية & C++';
+    await chrome.command('other', { id: 1 });
+    await chrome.command('searchYouTube', {});
+    assert.equal(calls.length, 0);
+    await chrome.command('searchYouTube', { id: 1 });
+    assert.equal(calls[0].active, false);
+    assert.equal(new URL(calls[0].url).searchParams.get('search_query'), 'العربية & C++');
+    for (const selection of [null, '  ']) {
+        chrome.window.getSelection = () => selection;
+        await chrome.command('searchYouTube', { id: 1 });
+    }
+    chrome.scripting.executeScript = async () => [];
+    await chrome.command('searchYouTube', { id: 1 });
+    chrome.scripting.executeScript = async () => {
+        throw new Error('restricted');
+    };
+    await chrome.command('searchYouTube', { id: 1 });
+    assert.equal(calls.length, 1);
+});
+
+test('shortcut uses only selected field text and skips passwords and unsupported fields', async () => {
+    const { chrome, tabs } = load();
+    chrome.window.getSelection = () => 'stale selection';
+    chrome.document.activeElement = {
+        shadowRoot: { activeElement: Object.assign(new chrome.Input(), { type: 'password' }) },
+    };
+    await chrome.command('searchYouTube', { id: 7 });
+    for (const [type, field] of [
+        ['password', new chrome.Input()],
+        ['email', new chrome.Input()],
+        ['text', new chrome.Input()],
+        ['textarea', new chrome.Area()],
+    ]) {
+        chrome.document.activeElement = Object.assign(field, {
+            type,
+            value: 'before target after',
+            selectionStart: type === 'email' ? null : 7,
+            selectionEnd: 13,
+        });
+        await chrome.command('searchYouTube', { id: 7 });
+    }
+    assert.deepEqual(
+        tabs.map((url) => new URL(url).searchParams.get('search_query')),
+        ['target', 'target'],
+    );
 });
